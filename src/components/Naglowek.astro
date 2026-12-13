@@ -1,0 +1,107 @@
+---
+import { site } from '../data/site';
+import { url } from '../scripts/url';
+import Logo from './Logo.astro';
+import Ikona from './Ikona.astro';
+const linki = [
+  { nazwa: 'Kanalizacja', href: url('#kanalizacja'), pokaz: site.sekcje.kanalizacja },
+  { nazwa: 'Roboty ziemne', href: url('#roboty-ziemne'), pokaz: site.sekcje.ziemne },
+  { nazwa: 'Realizacje', href: url('#realizacje'), pokaz: site.sekcje.realizacje },
+  { nazwa: 'Zezwolenia', href: url('#zezwolenia'), pokaz: site.sekcje.zezwolenia },
+  { nazwa: 'Kontakt', href: url('#kontakt'), pokaz: true },
+].filter((l) => l.pokaz);
+---
+<header class="nav" data-nav>
+  <div class="kontener nav__wnetrze">
+    <a href={url('')} class="nav__logo" aria-label={`${site.nazwa} – strona główna`}><Logo /></a>
+
+    <nav class="nav__menu" id="menu" aria-label="Główna nawigacja" data-menu>
+      <ul>
+        {linki.map((l) => <li><a href={l.href} data-menu-link>{l.nazwa}</a></li>)}
+      </ul>
+      <div class="nav__tel-mobile">
+        {Object.values(site.telefony).map((t) => (
+          <a href={`tel:${t.tel}`}><span>{t.etykieta}</span><b>{t.numer}</b></a>
+        ))}
+      </div>
+    </nav>
+
+    <div class="nav__zadzwon" data-zadzwon>
+      <button class="btn nav__btn" type="button" aria-expanded="false" aria-controls="lista-tel" data-zadzwon-btn>
+        <Ikona nazwa="telefon" rozmiar={20} /> Zadzwoń
+      </button>
+      <div class="nav__numery" id="lista-tel" hidden>
+        {Object.entries(site.telefony).map(([id, t]) => (
+          <a href={`tel:${t.tel}`} class={`nav__numer nav__numer--${id}`}>
+            <span>{t.etykieta}</span>
+            <b>{t.numer}</b>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <button class="nav__burger" type="button" aria-expanded="false" aria-controls="menu" data-burger>
+      <span class="sr-only" data-burger-tekst>Otwórz menu</span>
+      <Ikona nazwa="menu" rozmiar={26} class="ik-menu" />
+      <Ikona nazwa="zamknij" rozmiar={26} class="ik-zamknij" />
+    </button>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: sticky; top: 0; z-index: 50; background: rgb(255 255 255 / 0.97);
+    border-bottom: 1px solid var(--linia); height: var(--nav-h);
+  }
+  .nav.przewiniety { box-shadow: 0 6px 18px -12px rgb(15 35 64 / 0.35); }
+  .nav__wnetrze { display: flex; align-items: center; justify-content: space-between; height: 100%; gap: var(--s-4); }
+  .nav__logo { text-decoration: none; display: inline-flex; padding-block: 6px; }
+  .nav__menu ul { list-style: none; }
+  .nav__menu a { text-decoration: none; color: var(--granat); font-weight: 600; }
+  .nav__menu a:hover { color: var(--aqua); }
+  .nav__zadzwon { position: relative; display: none; }
+  .nav__btn { min-height: 44px; padding-block: 0.5em; }
+  .nav__numery {
+    position: absolute; right: 0; top: calc(100% + 8px); min-width: 240px; background: #fff;
+    border: 1px solid var(--linia); border-radius: var(--r); box-shadow: var(--cien-hover); padding: var(--s-2);
+  }
+  .nav__numer { display: flex; flex-direction: column; padding: var(--s-3) var(--s-4); border-radius: var(--r-s); text-decoration: none; color: var(--granat); border-left: 4px solid var(--aqua); }
+  .nav__numer + .nav__numer { margin-top: var(--s-2); }
+  .nav__numer--ziemne { border-left-color: var(--ochra); }
+  .nav__numer span { font-size: 0.85rem; color: var(--tekst-2); }
+  .nav__numer b { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+  .nav__numer:hover { background: var(--tlo-sekcji); color: var(--granat); }
+
+  .nav__burger {
+    display: inline-grid; place-items: center; width: 48px; height: 48px; margin-right: -8px;
+    background: none; border: 0; color: var(--granat); cursor: pointer; border-radius: var(--r);
+  }
+  .nav__burger :global(.ik-zamknij) { display: none; }
+  .nav__burger[aria-expanded='true'] :global(.ik-menu) { display: none; }
+  .nav__burger[aria-expanded='true'] :global(.ik-zamknij) { display: block; }
+
+  /* Menu mobilne */
+  @media (max-width: 899px) {
+    .nav__menu {
+      position: absolute; top: 100%; left: 0; right: 0; background: #fff; border-bottom: 1px solid var(--linia);
+      box-shadow: 0 20px 30px -20px rgb(15 35 64 / 0.4); padding: var(--s-2) var(--margines) var(--s-5);
+      max-height: calc(100dvh - var(--nav-h)); overflow-y: auto;
+      opacity: 0; transform: translateY(-8px); visibility: hidden;
+      transition: opacity 0.2s, transform 0.2s var(--ease), visibility 0s 0.2s;
+    }
+    .nav__menu.otwarte { opacity: 1; transform: none; visibility: visible; transition: opacity 0.2s, transform 0.2s var(--ease); }
+    .nav__menu li a { display: block; padding: 0.85rem 0; font-size: 1.2rem; border-bottom: 1px solid var(--linia); }
+    .nav__tel-mobile { display: grid; gap: var(--s-2); margin-top: var(--s-4); }
+    .nav__tel-mobile a { display: flex; justify-content: space-between; align-items: baseline; padding: var(--s-3) var(--s-4); background: var(--tlo-sekcji); border-radius: var(--r); border: 0; }
+    .nav__tel-mobile span { font-weight: 400; color: var(--tekst-2); }
+  }
+  @media (min-width: 900px) {
+    .nav__burger, .nav__tel-mobile { display: none; }
+    .nav__menu { margin-left: auto; }
+    .nav__menu ul { display: flex; gap: clamp(1rem, 2.2vw, 2rem); }
+    .nav__menu a { position: relative; padding-block: 0.5rem; }
+    .nav__menu a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--aqua); transform: scaleX(0); transform-origin: left; transition: transform 0.25s var(--ease); }
+    .nav__menu a:hover::after, .nav__menu a[aria-current='true']::after { transform: scaleX(1); }
+    .nav__zadzwon { display: block; }
+  }
+</style>

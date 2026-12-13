@@ -1,0 +1,29 @@
+---
+import { site } from '../data/site';
+import Ikona from './Ikona.astro';
+---
+<nav class="dolny" aria-label="Szybki kontakt telefoniczny">
+  {Object.entries(site.telefony).map(([id, t]) => (
+    <a class={`dolny__btn dolny__btn--${id}`} href={`tel:${t.tel}`}>
+      <Ikona nazwa="telefon" rozmiar={20} />
+      <span><small>{t.etykieta}</small><b class="btn__nr">{t.numer}</b></span>
+    </a>
+  ))}
+</nav>
+<style>
+  .dolny {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--linia);
+    box-shadow: 0 -6px 18px -10px rgb(15 35 64 / 0.35);
+  }
+  .dolny__btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 4px 8px; border-radius: var(--r); text-decoration: none; background: var(--aqua); color: #fff; line-height: 1.1; }
+  .dolny__btn--ziemne { background: var(--ochra); color: var(--granat); }
+  .dolny__btn :global(.ikona) { flex: none; }
+  .dolny__btn span { display: flex; flex-direction: column; }
+  .dolny__btn small { font-size: 0.78rem; opacity: 0.95; }
+  .dolny__btn b { font-size: 1.02rem; }
+  .dolny__btn:hover { color: inherit; filter: brightness(1.05); }
+  .dolny__btn--kanalizacja:hover { color: #fff; }
+  .dolny__btn--ziemne:hover { color: var(--granat); }
+  @media (min-width: 900px) { .dolny { display: none; } }
+</style>

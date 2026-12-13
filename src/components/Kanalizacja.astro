@@ -1,0 +1,161 @@
+---
+import { kanalizacja, site } from '../data/site';
+import Foto from './Foto.astro';
+import Ikona from './Ikona.astro';
+const [glowna, ...reszta] = kanalizacja.uslugi;
+const zeZdjeciem = reszta.filter((u) => u.zdjecie);
+const bezZdjecia = reszta.filter((u) => !u.zdjecie);
+const t = site.telefony.kanalizacja;
+
+// Schematy rury dla metod czyszczenia
+const rysunki: Record<string, string> = {
+  hydrodynamiczna: `
+    <path d="M30 20h300M30 70h300" class="r-sc"/>
+    <path d="M40 45h70" class="r-waz"/>
+    <path d="M110 38l14 7-14 7z" class="r-gl"/>
+    <path d="M128 45h70M128 40l60-12M128 50l60 12M128 36l40-16M128 54l40 16" class="r-woda"/>
+    <path d="M250 64c6-8 18-10 26-6 10-6 24-4 30 6z" class="r-osad"/>`,
+  mechaniczna: `
+    <path d="M30 20h300M30 70h300" class="r-sc"/>
+    <path d="M40 45h40" class="r-waz"/>
+    <path d="M80 45c4-14 10-14 14 0s10 14 14 0 10-14 14 0 10 14 14 0 10-14 14 0 10 14 14 0 10-14 14 0" class="r-spr"/>
+    <circle cx="186" cy="45" r="9" class="r-gl"/>
+    <path d="M181 40l10 10M191 40l-10 10" class="r-bialy"/>
+    <path d="M250 64c6-8 18-10 26-6 10-6 24-4 30 6z" class="r-osad"/>`,
+  chemiczna: `
+    <path d="M30 20h300M30 70h300" class="r-sc"/>
+    <circle cx="90" cy="52" r="4" class="r-kr"/><circle cx="120" cy="40" r="3" class="r-kr"/>
+    <circle cx="150" cy="56" r="5" class="r-kr"/><circle cx="182" cy="44" r="3.5" class="r-kr"/>
+    <circle cx="214" cy="58" r="3" class="r-kr"/>
+    <path d="M250 64c6-8 18-10 26-6 10-6 24-4 30 6z" class="r-osad r-osad--slaby"/>`,
+};
+---
+<section class="sekcja kanal" id="kanalizacja" aria-labelledby="kanal-tytul">
+  <div class="kontener">
+    <header class="kanal__naglowek pojaw">
+      <div>
+        <p class="znacznik">Profil 1</p>
+        <h2 id="kanal-tytul">Obsługa sieci kanalizacyjnych</h2>
+      </div>
+      <p class="lead">Od instalacji w domu po sieci gminne: czyszczenie, udrażnianie, inspekcja kamerą, separatory i wywóz nieczystości płynnych.</p>
+    </header>
+
+    <div class="kanal__gora">
+      <article class="karta-glowna pojaw" aria-labelledby="usl-czyszczenie">
+        <div class="karta-glowna__tekst">
+          <span class="karta__ikona"><Ikona nazwa={glowna.ikona} rozmiar={28} /></span>
+          <h3 id="usl-czyszczenie">{glowna.tytul}</h3>
+          <p>{glowna.tekst}</p>
+        </div>
+
+        <div class="metody">
+          <h4 class="metody__tytul">3 metody czyszczenia</h4>
+          <div class="metody__zakladki" role="tablist" aria-label="Metody czyszczenia kanalizacji" data-zakladki>
+            {kanalizacja.metody.map((m, i) => (
+              <button type="button" role="tab" id={`met-tab-${m.id}`} aria-controls={`met-${m.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="metody__tab">{m.nazwa}</button>
+            ))}
+          </div>
+          {kanalizacja.metody.map((m, i) => (
+            <div class="metody__panel" role="tabpanel" id={`met-${m.id}`} aria-labelledby={`met-tab-${m.id}`} tabindex="0" hidden={i !== 0}>
+              <svg class="metody__rys" viewBox="0 0 360 90" aria-hidden="true" set:html={rysunki[m.id]} />
+              <p class="metody__pod">{m.podtytul}</p>
+              <p>{m.tekst}</p>
+            </div>
+          ))}
+        </div>
+      </article>
+
+      <article class="karta karta--foto pojaw" aria-labelledby={`usl-${zeZdjeciem[0].id}`}>
+        <Foto nazwa={zeZdjeciem[0].zdjecie!} alt={zeZdjeciem[0].zdjecieAlt!} proporcje="16 / 10" sizes="(min-width: 900px) 40vw, 100vw" />
+        <div class="karta__tresc">
+          <h3 id={`usl-${zeZdjeciem[0].id}`}><Ikona nazwa={zeZdjeciem[0].ikona} />{zeZdjeciem[0].tytul}</h3>
+          <p>{zeZdjeciem[0].tekst}</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="kanal__dol">
+      {zeZdjeciem.slice(1).map((u) => (
+        <article class="karta karta--foto pojaw" aria-labelledby={`usl-${u.id}`}>
+          <Foto nazwa={u.zdjecie!} alt={u.zdjecieAlt!} proporcje="16 / 10" sizes="(min-width: 900px) 33vw, 100vw" />
+          <div class="karta__tresc">
+            <h3 id={`usl-${u.id}`}><Ikona nazwa={u.ikona} />{u.tytul}</h3>
+            <p>{u.tekst}</p>
+          </div>
+        </article>
+      ))}
+      {bezZdjecia.map((u) => (
+        <article class="karta karta--granat pojaw" aria-labelledby={`usl-${u.id}`}>
+          <div class="karta__tresc">
+            <span class="karta__ikona karta__ikona--jasna"><Ikona nazwa={u.ikona} rozmiar={28} /></span>
+            <h3 id={`usl-${u.id}`}>{u.tytul}</h3>
+            <p>{u.tekst}</p>
+            <a class="btn btn--obrys-jasny" href={`tel:${t.tel}`}><Ikona nazwa="telefon" rozmiar={18} /><span class="btn__nr">{t.numer}</span></a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .kanal__naglowek { display: grid; gap: var(--s-2) var(--s-7); margin-bottom: var(--s-6); align-items: end; }
+  .kanal__naglowek h2 { margin-bottom: 0; }
+  .kanal__naglowek .lead { margin: 0; }
+  .kanal__gora, .kanal__dol { display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); }
+  .kanal__gora > *, .kanal__dol > *, .karta-glowna > * { min-width: 0; }
+  .kanal__dol { margin-top: var(--s-4); }
+
+  .karta { background: #fff; border: 1px solid var(--linia); border-radius: var(--r); overflow: hidden; display: flex; flex-direction: column; transition: box-shadow 0.25s, transform 0.25s var(--ease), border-color 0.25s; }
+  .karta:hover { box-shadow: var(--cien-hover); transform: translateY(-3px); border-color: #c4d2e2; }
+  .karta :global(.foto) { border-radius: 0; }
+  .karta__tresc { padding: var(--s-5); display: flex; flex-direction: column; flex: 1; }
+  .karta__tresc p:last-child { margin-bottom: 0; }
+  .karta h3 { display: flex; gap: var(--s-2); align-items: center; font-size: 1.2rem; }
+  .karta h3 :global(.ikona) { color: var(--aqua); flex: none; }
+  .karta__ikona { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: var(--r); background: var(--aqua-tlo); color: var(--aqua); margin-bottom: var(--s-4); }
+  .karta__ikona--jasna { background: rgb(255 255 255 / 0.1); color: var(--aqua-jasny); }
+  .karta--granat { background: linear-gradient(160deg, var(--granat), var(--fiolet)); border-color: transparent; color: var(--zlamana-2); }
+  .karta--granat h3 { color: #fff; }
+  .karta--granat .btn { margin-top: auto; align-self: flex-start; }
+  .karta--granat p { margin-bottom: var(--s-5) !important; }
+
+  .karta-glowna { background: var(--tlo-sekcji); border-radius: var(--r); padding: var(--s-5) var(--s-4); display: grid; gap: var(--s-5); border-top: 4px solid var(--aqua); }
+  .karta-glowna h3 { font-size: 1.45rem; }
+  .karta-glowna__tekst p { margin: 0; }
+
+  .metody { background: #fff; border-radius: var(--r); padding: var(--s-4); border: 1px solid var(--linia); }
+  .metody__tytul { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--tekst-2); margin-bottom: var(--s-3); }
+  .metody__zakladki { display: flex; gap: 4px; padding: 4px; background: var(--tlo-sekcji); border-radius: var(--r); margin-bottom: var(--s-4); flex-wrap: wrap; }
+  .metody__tab { flex: 1 1 auto; min-height: 44px; border: 0; background: none; border-radius: var(--r-s); font: inherit; font-weight: 600; color: var(--tekst-2); cursor: pointer; padding: 0.4em 0.6em; white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
+  .metody__tab:hover { color: var(--granat); }
+  .metody__tab[aria-selected='true'] { background: #fff; color: var(--aqua); box-shadow: 0 1px 3px rgb(15 35 64 / 0.15); }
+  .metody__panel { animation: wjazd 0.35s var(--ease); }
+  .metody__panel p { margin-bottom: 0; }
+  .metody__pod { font-weight: 600; color: var(--granat); margin-bottom: var(--s-1) !important; }
+  .metody__rys { width: 100%; height: auto; max-height: 90px; margin-bottom: var(--s-3); }
+  .metody__rys :global(.r-sc) { stroke: var(--granat); stroke-width: 4; fill: none; }
+  .metody__rys :global(.r-waz) { stroke: var(--zlamana-2); stroke-width: 6; fill: none; stroke-linecap: round; }
+  .metody__rys :global(.r-gl) { fill: var(--aqua); }
+  .metody__rys :global(.r-woda) { stroke: var(--aqua-jasny); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-dasharray: 6 5; }
+  .metody__rys :global(.r-spr) { stroke: var(--aqua); stroke-width: 2.5; fill: none; }
+  .metody__rys :global(.r-bialy) { stroke: #fff; stroke-width: 2; }
+  .metody__rys :global(.r-kr) { fill: var(--aqua-jasny); }
+  .metody__rys :global(.r-osad) { fill: #a88c6a; }
+  .metody__rys :global(.r-osad--slaby) { opacity: 0.45; }
+  @keyframes wjazd { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  @media (min-width: 700px) {
+    .kanal__dol { grid-template-columns: repeat(2, 1fr); }
+    .kanal__dol > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1000px) {
+    .kanal__naglowek { grid-template-columns: 1fr 1fr; }
+    .kanal__gora { grid-template-columns: 1.45fr 1fr; }
+    .karta-glowna { padding: var(--s-6); }
+    .metody__panel:not([hidden]) { display: grid; grid-template-columns: 1fr 1.2fr; gap: 0 var(--s-5); align-items: center; }
+    .metody__rys { grid-row: span 2; margin: 0; }
+    .kanal__dol { grid-template-columns: repeat(3, 1fr); }
+    .kanal__dol > :last-child:nth-child(odd) { grid-column: auto; }
+  }
+</style>

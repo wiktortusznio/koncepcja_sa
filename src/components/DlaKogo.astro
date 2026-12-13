@@ -1,0 +1,40 @@
+---
+import { dlaKogo } from '../data/site';
+import Ikona from './Ikona.astro';
+---
+<section class="dk" aria-labelledby="dk-tytul">
+  <div class="kontener sekcja dk__siatka">
+    <div class="dk__lewa pojaw">
+      <h2 id="dk-tytul">Dla kogo pracujemy</h2>
+      <p>Wiele firm i instytucji decyduje się na stałą współpracę z nami.</p>
+    </div>
+    <ul class="dk__lista">
+      {dlaKogo.map((d) => (
+        <li class="pojaw">
+          <span class="dk__ikona"><Ikona nazwa={d.ikona} rozmiar={26} /></span>
+          <div>
+            <h3>{d.tytul}</h3>
+            <p>{d.tekst}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .dk { background: linear-gradient(120deg, var(--granat) 0%, var(--fiolet) 100%); color: var(--zlamana-2); }
+  .dk h2, .dk h3 { color: #fff; }
+  .dk__siatka { display: grid; gap: var(--s-6); }
+  .dk__lewa p { font-size: 1.1rem; max-width: 34ch; }
+  .dk__lista { list-style: none; display: grid; gap: 0; }
+  .dk__lista li { display: flex; gap: var(--s-4); padding-block: var(--s-5); border-top: 1px solid rgb(255 255 255 / 0.14); }
+  .dk__lista li:last-child { border-bottom: 1px solid rgb(255 255 255 / 0.14); }
+  .dk__lista h3 { font-size: 1.2rem; margin-bottom: var(--s-1); }
+  .dk__lista p { margin: 0; }
+  .dk__ikona { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid rgb(77 163 240 / 0.5); color: var(--aqua-jasny); }
+  @media (min-width: 900px) {
+    .dk__siatka { grid-template-columns: 1fr 1.7fr; gap: var(--s-8); }
+    .dk__lista { grid-template-columns: 1fr 1fr; column-gap: var(--s-6); }
+    .dk__lista li:nth-last-child(2) { border-bottom: 1px solid rgb(255 255 255 / 0.14); }
+  }
+</style>

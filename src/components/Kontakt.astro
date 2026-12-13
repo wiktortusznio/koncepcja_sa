@@ -1,0 +1,180 @@
+---
+import { site, faq } from '../data/site';
+import { url } from '../scripts/url';
+import Ikona from './Ikona.astro';
+const k = site.kontakt;
+const tels = Object.entries(site.telefony);
+---
+<section class="sekcja kontakt" id="kontakt" aria-labelledby="kontakt-tytul">
+  <div class="kontener">
+    <div class="kontakt__siatka">
+      <div class="kontakt__dane pojaw">
+        <h2 id="kontakt-tytul">Kontakt</h2>
+        <p class="lead">Najszybciej telefonicznie – każdy dział ma swój numer.</p>
+        <ul class="tel-lista">
+          {tels.map(([id, t]) => (
+            <li>
+              <a class={`tel tel--${id}`} href={`tel:${t.tel}`}>
+                <span class="tel__ikona"><Ikona nazwa={id === 'kanalizacja' ? 'kropla' : 'koparka'} rozmiar={24} /></span>
+                <span class="tel__tekst"><span>{t.etykieta}</span><b class="btn__nr">{t.numer}</b></span>
+                <Ikona nazwa="telefon" rozmiar={22} class="tel__strzalka" />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <dl class="dane">
+          <div><dt><Ikona nazwa="mail" rozmiar={20} /><span class="sr-only">E-mail</span></dt><dd><a href={`mailto:${k.email}`}>{k.email}</a></dd></div>
+          <div><dt><Ikona nazwa="pinezka" rozmiar={20} /><span class="sr-only">Adres</span></dt><dd>{site.nazwa}<br />{k.adres.ulica}, {k.adres.miejscowosc}<br /><a href={k.mapyUrl} target="_blank" rel="noopener">Otwórz w Mapach<span class="sr-only"> (nowa karta)</span></a></dd></div>
+        </dl>
+      </div>
+
+      <form class="formularz pojaw" data-formularz data-klucz={site.web3formsKey} data-tel-kan={site.telefony.kanalizacja.numer} data-tel-kan-href={site.telefony.kanalizacja.tel} data-tel-ziem={site.telefony.ziemne.numer} data-tel-ziem-href={site.telefony.ziemne.tel} novalidate>
+        <h3 class="formularz__tytul">Zapytanie przez formularz</h3>
+        {!site.web3formsKey && <p class="formularz__demo"><Ikona nazwa="info" rozmiar={18} /> Wersja pokazowa – formularz niczego nie wysyła.</p>}
+        <input type="hidden" name="subject" value={`Zapytanie ze strony – ${site.nazwa}`} />
+        <input type="checkbox" name="botcheck" class="formularz__miod" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <fieldset class="pole">
+          <legend>Czego dotyczy zapytanie?</legend>
+          <div class="profil-wybor">
+            <label><input type="radio" name="profil" value="Kanalizacja" checked /> <span><Ikona nazwa="kropla" rozmiar={18} />Kanalizacja</span></label>
+            <label><input type="radio" name="profil" value="Roboty ziemne" /> <span><Ikona nazwa="koparka" rozmiar={18} />Roboty ziemne</span></label>
+            <label><input type="radio" name="profil" value="Materiały sypkie" /> <span><Ikona nazwa="piasek" rozmiar={18} />Materiały</span></label>
+          </div>
+        </fieldset>
+
+        <div class="pola-2">
+          <div class="pole">
+            <label for="f-imie">Imię i nazwisko lub firma</label>
+            <input id="f-imie" name="imie" type="text" autocomplete="name" required />
+            <p class="pole__blad" id="f-imie-blad" hidden>Podaj imię lub nazwę firmy.</p>
+          </div>
+          <div class="pole">
+            <label for="f-tel">Telefon</label>
+            <input id="f-tel" name="telefon" type="tel" autocomplete="tel" inputmode="tel" required pattern="[0-9 +()-]{9,}" />
+            <p class="pole__blad" id="f-tel-blad" hidden>Podaj numer telefonu (min. 9 cyfr).</p>
+          </div>
+        </div>
+        <div class="pola-2">
+          <div class="pole">
+            <label for="f-email">E-mail <span class="opc">(opcjonalnie)</span></label>
+            <input id="f-email" name="email" type="email" autocomplete="email" />
+            <p class="pole__blad" id="f-email-blad" hidden>Sprawdź adres e-mail.</p>
+          </div>
+          <div class="pole">
+            <label for="f-miejsc">Miejscowość</label>
+            <input id="f-miejsc" name="miejscowosc" type="text" autocomplete="address-level2" required />
+            <p class="pole__blad" id="f-miejsc-blad" hidden>Podaj miejscowość.</p>
+          </div>
+        </div>
+        <div class="pole">
+          <label for="f-opis">Opis</label>
+          <textarea id="f-opis" name="opis" rows="4" required placeholder="Np. zator w instalacji domowej, szambo 8 m³, wykop pod przyłącze…"></textarea>
+          <p class="pole__blad" id="f-opis-blad" hidden>Opisz krótko, czego potrzebujesz.</p>
+        </div>
+        <div class="pole">
+          <label for="f-zdjecie">Zdjęcie <span class="opc">(opcjonalnie)</span></label>
+          <input id="f-zdjecie" name="zdjecie" type="file" accept="image/*" class="plik" />
+        </div>
+        <div class="pole pole--zgoda">
+          <input id="f-zgoda" name="zgoda" type="checkbox" required />
+          <label for="f-zgoda">Wyrażam zgodę na przetwarzanie moich danych w celu odpowiedzi na zapytanie. Szczegóły w <a href={url('polityka-prywatnosci/')}>polityce prywatności</a>.</label>
+          <p class="pole__blad" id="f-zgoda-blad" hidden>Zaznacz zgodę, abyśmy mogli odpowiedzieć.</p>
+        </div>
+        <button class="btn formularz__wyslij" type="submit">Wyślij zapytanie <Ikona nazwa="strzalka" rozmiar={18} /></button>
+        <div class="formularz__komunikat" role="status" aria-live="polite" data-komunikat></div>
+      </form>
+    </div>
+
+    {site.sekcje.faq && (
+      <div class="faq pojaw">
+        <h2 class="faq__tytul">Najczęstsze pytania</h2>
+        <div class="faq__lista">
+          {faq.map((f) => (
+            <details class="faq__el">
+              <summary>{f.pytanie}<span class="faq__znak" aria-hidden="true"></span></summary>
+              <p>{f.odpowiedz}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .kontakt__siatka { display: grid; gap: var(--s-6); }
+  .tel-lista { list-style: none; display: grid; gap: var(--s-3); margin-bottom: var(--s-5); }
+  .tel { display: flex; align-items: center; gap: var(--s-4); padding: var(--s-4); border-radius: var(--r); background: var(--aqua-tlo); color: var(--granat); text-decoration: none; border-left: 5px solid var(--aqua); transition: transform 0.2s var(--ease), box-shadow 0.2s; }
+  .tel--ziemne { background: var(--ochra-tlo); border-left-color: var(--ochra); }
+  .tel:hover { color: var(--granat); transform: translateX(3px); box-shadow: var(--cien); }
+  .tel__ikona { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; color: var(--aqua); flex: none; }
+  .tel--ziemne .tel__ikona { color: var(--ochra-ciemna); }
+  .tel__tekst { display: flex; flex-direction: column; line-height: 1.2; flex: 1; }
+  .tel__tekst span { font-size: 0.95rem; color: var(--tekst-2); }
+  .tel__tekst b { font-size: clamp(1.4rem, 5vw, 1.7rem); }
+  .tel :global(.tel__strzalka) { color: var(--aqua); }
+  .tel--ziemne :global(.tel__strzalka) { color: var(--ochra-ciemna); }
+  .dane { margin: 0; display: grid; gap: var(--s-4); }
+  .dane div { display: flex; gap: var(--s-3); }
+  .dane dt { color: var(--aqua); padding-top: 3px; }
+  .dane dd { margin: 0; }
+  .dane a { font-weight: 600; }
+
+  .formularz { background: var(--tlo-sekcji); border-radius: var(--r); padding: var(--s-5); border-top: 4px solid var(--granat); }
+  .formularz__tytul { font-size: 1.35rem; margin-bottom: var(--s-2); }
+  .formularz__demo { display: flex; gap: var(--s-2); align-items: center; font-size: 0.9rem; color: var(--brak-tekst); background: var(--brak); padding: var(--s-2) var(--s-3); border-radius: var(--r-s); }
+  .formularz__miod { position: absolute; left: -9999px; }
+  .pole { margin: 0 0 var(--s-4); border: 0; padding: 0; min-width: 0; }
+  .pole label, .pole legend { display: block; font-weight: 600; color: var(--granat); margin-bottom: var(--s-1); padding: 0; }
+  .opc { font-weight: 400; color: var(--tekst-2); }
+  .pole input[type='text'], .pole input[type='tel'], .pole input[type='email'], .pole textarea {
+    width: 100%; min-height: 48px; padding: 0.6em 0.8em; font: inherit; color: var(--tekst); background: #fff;
+    border: 2px solid var(--linia); border-radius: var(--r);
+  }
+  .pole textarea { resize: vertical; min-height: 110px; }
+  .pole input:focus, .pole textarea:focus { outline: none; border-color: var(--aqua); box-shadow: 0 0 0 3px rgb(11 107 196 / 0.2); }
+  .pole [aria-invalid='true'] { border-color: #b42318 !important; }
+  .pole__blad { color: #b42318; font-size: 0.9rem; margin: var(--s-1) 0 0; font-weight: 600; }
+  .plik { font: inherit; font-size: 0.95rem; max-width: 100%; }
+  .plik::file-selector-button { font: inherit; font-weight: 600; margin-right: 0.8em; padding: 0.55em 1em; border-radius: var(--r); border: 2px solid var(--linia); background: #fff; color: var(--granat); cursor: pointer; }
+  .pola-2 { display: grid; gap: 0 var(--s-4); }
+  @media (min-width: 560px) { .pola-2 { grid-template-columns: 1fr 1fr; } }
+
+  .profil-wybor { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .profil-wybor label { margin: 0; flex: 1 1 auto; }
+  .profil-wybor input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .profil-wybor span { display: flex; align-items: center; justify-content: center; gap: 0.4em; min-height: 46px; padding: 0.4em 0.9em; border-radius: var(--r); border: 2px solid var(--linia); background: #fff; font-weight: 600; cursor: pointer; white-space: nowrap; transition: border-color 0.2s, background-color 0.2s; }
+  .profil-wybor input:checked + span { border-color: var(--aqua); background: var(--aqua-tlo); color: var(--granat); }
+  .profil-wybor input[value='Roboty ziemne']:checked + span, .profil-wybor input[value='Materiały sypkie']:checked + span { border-color: var(--ochra); background: var(--ochra-tlo); }
+  .profil-wybor input:focus-visible + span { outline: 3px solid var(--aqua); outline-offset: 2px; }
+
+  .pole--zgoda { display: grid; grid-template-columns: auto 1fr; gap: var(--s-1) var(--s-3); align-items: start; }
+  .pole--zgoda input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--aqua); }
+  .pole--zgoda label { font-weight: 400; font-size: 0.95rem; color: var(--tekst); }
+  .pole--zgoda .pole__blad { grid-column: 2; }
+  .formularz__wyslij { width: 100%; }
+  .formularz__komunikat:not(:empty) { margin-top: var(--s-4); padding: var(--s-3) var(--s-4); border-radius: var(--r-s); background: #fff; border-left: 4px solid var(--aqua); }
+  .formularz__komunikat.blad { border-left-color: #b42318; }
+  .formularz__komunikat.sukces { border-left-color: #1a7f4b; }
+  .formularz__komunikat :global(p) { margin: 0; }
+
+  .faq { margin-top: var(--sekcja); display: grid; gap: var(--s-4); }
+  .faq__tytul { font-size: clamp(1.5rem, 3.5vw, 2rem); }
+  .faq__el { border-bottom: 1px solid var(--linia); }
+  .faq__el:first-child { border-top: 1px solid var(--linia); }
+  .faq__el summary { list-style: none; display: flex; justify-content: space-between; gap: var(--s-4); align-items: center; padding: var(--s-4) 0; font-weight: 600; color: var(--granat); cursor: pointer; font-size: 1.1rem; }
+  .faq__el summary::-webkit-details-marker { display: none; }
+  .faq__el summary:hover { color: var(--aqua); }
+  .faq__znak { position: relative; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--tlo-sekcji); }
+  .faq__znak::before, .faq__znak::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; background: var(--aqua); transform: translate(-50%, -50%); transition: transform 0.25s var(--ease); }
+  .faq__znak::after { transform: translate(-50%, -50%) rotate(90deg); }
+  .faq__el[open] .faq__znak::after { transform: translate(-50%, -50%) rotate(0deg); }
+  .faq__el p { margin: 0 0 var(--s-4); max-width: 70ch; }
+
+  @media (min-width: 950px) {
+    .kontakt__siatka { grid-template-columns: 0.85fr 1.15fr; gap: var(--s-8); align-items: start; }
+    .formularz { padding: var(--s-6); }
+    .faq { grid-template-columns: 0.85fr 1.15fr; gap: var(--s-8); align-items: start; }
+  }
+</style>

@@ -1,0 +1,46 @@
+---
+// Zdjęcie z public/zdjecia/ albo zaślepka, gdy pliku jeszcze nie ma.
+// Małe zdjęcia (poniżej minSzer) nie są rozciągane – wyświetlają się w naturalnym
+// rozmiarze na tle zastępczym.
+import { zdjecie } from '../scripts/zdjecia';
+import { url } from '../scripts/url';
+import Ikona from './Ikona.astro';
+
+interface Props {
+  nazwa: string;
+  alt: string;
+  proporcje?: string; // np. "4 / 3"
+  sizes?: string;
+  priorytet?: boolean;
+  minSzer?: number;
+  opisZaslepki?: string;
+  class?: string;
+}
+const { nazwa, alt, proporcje = '4 / 3', sizes = '(min-width: 1000px) 50vw, 100vw', priorytet = false, minSzer = 600, opisZaslepki, class: klasa } = Astro.props;
+const z = zdjecie(nazwa);
+const maly = z ? z.w < minSzer : false;
+const srcset = z?.warianty.map((v) => `${url('zdjecia/' + v.plik)} ${v.w}w`).join(', ');
+const src = z ? url('zdjecia/' + z.warianty[z.warianty.length - 1].plik) : '';
+---
+<figure class:list={['foto', klasa, { 'foto--zaslepka': !z, 'foto--maly': maly }]} style={`aspect-ratio:${proporcje}`}>
+  {z ? (
+    <img
+      src={src}
+      srcset={srcset}
+      sizes={maly ? `${z.w}px` : sizes}
+      width={z.w}
+      height={z.h}
+      alt={alt}
+      loading={priorytet ? 'eager' : 'lazy'}
+      fetchpriority={priorytet ? 'high' : undefined}
+      decoding="async"
+      style={maly ? `max-width:${z.w}px` : undefined}
+    />
+  ) : (
+    <div class="foto__zaslepka" role="img" aria-label={`Miejsce na zdjęcie: ${alt}`}>
+      <Ikona nazwa="zdjecie" rozmiar={28} />
+      <span class="foto__plik">{nazwa}.jpg</span>
+      {opisZaslepki && <span class="foto__opis">{opisZaslepki}</span>}
+    </div>
+  )}
+</figure>

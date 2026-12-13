@@ -1,0 +1,41 @@
+---
+import { site } from '../data/site';
+import Ikona from './Ikona.astro';
+---
+<section class="sekcja sekcja--szara ref" aria-labelledby="ref-tytul">
+  <div class="kontener ref__siatka">
+    <div class="ref__tekst pojaw">
+      <h2 id="ref-tytul">Referencje i opinie</h2>
+      <p>Współpracujące z nami firmy i instytucje wystawiły nam referencje. Opinie klientów znajdziesz w naszym profilu Google.</p>
+      <a class="btn btn--obrys" href={site.kontakt.googleOpinieUrl} target="_blank" rel="noopener">
+        Zobacz opinie w Google <Ikona nazwa="strzalka" rozmiar={18} />
+        <span class="sr-only">(otwiera się w nowej karcie)</span>
+      </a>
+    </div>
+    <ul class="ref__skany">
+      {[1, 2, 3].map((n) => (
+        <li class="skan pojaw">
+          <div class="skan__kartka" role="img" aria-label={`Miejsce na skan referencji nr ${n}`}>
+            <span class="skan__linie" aria-hidden="true"></span>
+            <Ikona nazwa="dokument" rozmiar={30} />
+          </div>
+          <p><span class="brak">[DO UZUPEŁNIENIA]</span><br />skan referencji {n}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .ref__siatka { display: grid; gap: var(--s-6); align-items: center; }
+  .ref__skany { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-3); }
+  .skan p { margin: var(--s-2) 0 0; font-size: 0.85rem; color: var(--tekst-2); text-align: center; line-height: 1.4; }
+  .skan__kartka {
+    position: relative; aspect-ratio: 1 / 1.414; background: #fff; border-radius: 4px; display: grid; place-items: center;
+    color: var(--zlamana-2); box-shadow: var(--cien); transition: transform 0.3s var(--ease), box-shadow 0.3s;
+  }
+  .skan:nth-child(2) .skan__kartka { transform: translateY(-10px); }
+  .skan:hover .skan__kartka { transform: translateY(-6px) rotate(-1deg); box-shadow: var(--cien-hover); }
+  .skan__linie { position: absolute; inset: 14% 14% auto; height: 38%; background: repeating-linear-gradient(180deg, var(--linia) 0 2px, transparent 2px 10px); }
+  .skan__kartka :global(.ikona) { position: relative; margin-top: 45%; }
+  @media (min-width: 900px) { .ref__siatka { grid-template-columns: 1fr 1.3fr; gap: var(--s-8); } .ref__skany { gap: var(--s-5); } }
+</style>
