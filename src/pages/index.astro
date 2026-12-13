@@ -1,0 +1,27 @@
+---
+import Baza from '../layouts/Baza.astro';
+import Hero from '../components/Hero.astro';
+import Pilne from '../components/Pilne.astro';
+import OFirmie from '../components/OFirmie.astro';
+import Kanalizacja from '../components/Kanalizacja.astro';
+import Ziemne from '../components/Ziemne.astro';
+import Zezwolenia from '../components/Zezwolenia.astro';
+import Realizacje from '../components/Realizacje.astro';
+import DlaKogo from '../components/DlaKogo.astro';
+import Referencje from '../components/Referencje.astro';
+import Kontakt from '../components/Kontakt.astro';
+import { site } from '../data/site';
+const s = site.sekcje;
+---
+<Baza tytul="SKOT-AQUA Psary – kanalizacja i roboty ziemne od 2007 roku" opis={site.opisMeta}>
+  <Hero />
+  {s.pilne && <Pilne />}
+  <OFirmie />
+  {s.kanalizacja && <Kanalizacja />}
+  {s.ziemne && <Ziemne />}
+  {s.zezwolenia && <Zezwolenia />}
+  {s.realizacje && <Realizacje />}
+  {s.dlaKogo && <DlaKogo />}
+  {s.referencje && <Referencje />}
+  <Kontakt />
+</Baza>

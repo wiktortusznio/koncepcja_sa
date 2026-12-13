@@ -1,0 +1,42 @@
+---
+import { site } from '../data/site';
+import Ikona from './Ikona.astro';
+---
+<section class="sekcja sekcja--szara ofirmie" aria-labelledby="ofirmie-tytul">
+  <div class="kontener ofirmie__siatka">
+    <div class="pojaw">
+      <h2 id="ofirmie-tytul">Dwie specjalności, jedna firma z&nbsp;Psar</h2>
+      <p class="lead">Od {site.odRoku} roku obsługujemy sieci kanalizacyjne i wykonujemy roboty ziemne na terenie całej Polski.</p>
+      <ul class="ofirmie__atuty">
+        {site.atuty.map((a) => <li><Ikona nazwa="check" rozmiar={20} />{a}</li>)}
+      </ul>
+    </div>
+    <dl class="liczby pojaw">
+      {site.liczby.map((l) => (
+        <div class="liczby__el">
+          <dt class="liczby__opis">{l.opis}</dt>
+          <dd class="liczby__wartosc">
+            {l.przed}<span data-licznik={l.wartosc}>{l.wartosc}</span>{l.po}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+<style>
+  .ofirmie__siatka { display: grid; gap: var(--s-6); align-items: center; }
+  .ofirmie__atuty { list-style: none; display: grid; gap: var(--s-3); margin-top: var(--s-5); }
+  .ofirmie__atuty li { display: flex; gap: var(--s-3); align-items: flex-start; font-weight: 600; color: var(--granat); }
+  .ofirmie__atuty :global(.ikona) { flex: none; color: var(--aqua); margin-top: 0.15rem; }
+  .liczby { display: grid; grid-template-columns: 1fr 1fr; margin: 0; background: #fff; border-radius: var(--r); box-shadow: var(--cien); overflow: hidden; }
+  .liczby__el { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: var(--s-5) var(--s-4); border-right: 1px solid var(--linia); border-bottom: 1px solid var(--linia); }
+  .liczby__el:nth-child(2n) { border-right: 0; }
+  .liczby__el:nth-child(n + 3) { border-bottom: 0; }
+  .liczby__wartosc { margin: 0 0 var(--s-1); font-size: clamp(1.6rem, 6vw, 2.4rem); font-weight: 600; color: var(--granat); line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .liczby__opis { font-size: 0.95rem; color: var(--tekst-2); line-height: 1.35; }
+  .liczby__el:first-child .liczby__wartosc { color: var(--aqua); }
+  @media (min-width: 900px) {
+    .ofirmie__siatka { grid-template-columns: 1fr 1.05fr; gap: var(--s-8); }
+    .liczby__el { padding: var(--s-6) var(--s-5); }
+  }
+</style>

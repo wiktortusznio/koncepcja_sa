@@ -1,0 +1,98 @@
+---
+import { realizacje, kategorieGalerii } from '../data/realizacje';
+import Foto from './Foto.astro';
+import Ikona from './Ikona.astro';
+const obecne = kategorieGalerii.filter((k) => realizacje.some((r) => r.kategoria === k));
+const pozostale = kategorieGalerii.filter((k) => !obecne.includes(k));
+---
+<section class="sekcja real" id="realizacje" aria-labelledby="real-tytul">
+  <div class="kontener">
+    <header class="real__naglowek pojaw">
+      <h2 id="real-tytul">Realizacje</h2>
+      <p class="lead">Wybrane inwestycje: sieci wodociągowe i kanalizacyjne, stacja podnoszenia ciśnienia wody i PSZOK.</p>
+    </header>
+
+    <div class="filtr pojaw" role="group" aria-label="Filtruj realizacje według kategorii" data-filtr>
+      <button type="button" class="filtr__btn" aria-pressed="true" data-kat="*">Wszystkie <span>{realizacje.length}</span></button>
+      {obecne.map((k) => (
+        <button type="button" class="filtr__btn" aria-pressed="false" data-kat={k}>{k}</button>
+      ))}
+    </div>
+    <p class="sr-only" aria-live="polite" data-filtr-info></p>
+
+    <ol class="os">
+      <li class="os__el os__el--nowe pojaw">
+        <span class="os__data">Ostatnie lata</span>
+        <div class="os__karta os__karta--pusta">
+          <Ikona nazwa="dokument" rozmiar={28} />
+          <div>
+            <h3>Nowsze realizacje</h3>
+            <p><span class="brak">[DO UZUPEŁNIENIA: realizacje z ostatnich lat]</span></p>
+          </div>
+        </div>
+      </li>
+      {realizacje.map((r) => (
+        <li class="os__el pojaw" data-kategoria={r.kategoria}>
+          <span class="os__data">{r.termin}</span>
+          <article class="os__karta">
+            <Foto nazwa={r.zdjecie} alt={r.zdjecieAlt} proporcje="4 / 3" sizes="(min-width: 800px) 280px, 100vw" />
+            <div class="os__tresc">
+              <p class="os__kat">{r.kategoria}</p>
+              <h3>{r.tytul}</h3>
+              {r.opis && <p>{r.opis}</p>}
+            </div>
+          </article>
+        </li>
+      ))}
+    </ol>
+
+    {pozostale.length > 0 && (
+      <p class="real__galeria"><strong>W galerii także:</strong> {pozostale.join(' · ')}.</p>
+    )}
+  </div>
+</section>
+
+<style>
+  .real__naglowek { display: grid; gap: var(--s-2) var(--s-7); margin-bottom: var(--s-5); align-items: end; }
+  .real__naglowek h2 { margin-bottom: 0; }
+  .real__naglowek .lead { margin: 0; }
+  @media (min-width: 900px) { .real__naglowek { grid-template-columns: auto 1fr; } .real__naglowek .lead { max-width: 52ch; justify-self: end; } }
+
+  .filtr { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-bottom: var(--s-6); }
+  .filtr__btn { min-height: 44px; padding: 0.4em 1em; border: 1px solid var(--linia); background: #fff; color: var(--granat); border-radius: 999px; font: inherit; font-weight: 600; cursor: pointer; transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
+  .filtr__btn::first-letter { text-transform: uppercase; }
+  .filtr__btn span { display: inline-block; min-width: 1.5em; margin-left: 0.3em; padding: 0 0.4em; border-radius: 999px; background: var(--tlo-sekcji); font-size: 0.85em; }
+  .filtr__btn:hover { border-color: var(--aqua); }
+  .filtr__btn[aria-pressed='true'] { background: var(--granat); border-color: var(--granat); color: #fff; }
+  .filtr__btn[aria-pressed='true'] span { background: rgb(255 255 255 / 0.15); }
+
+  .os { list-style: none; padding: 0 0 0 1.5rem; margin: 0; position: relative; display: grid; gap: var(--s-5); }
+  .os::before { content: ''; position: absolute; left: 5px; top: 6px; bottom: 6px; width: 2px; background: repeating-linear-gradient(180deg, var(--linia) 0 8px, transparent 8px 12px); }
+  .os__el { position: relative; }
+  .os__el.ukryte { display: none; }
+  .os__el::before { content: ''; position: absolute; left: calc(-1.5rem + 0px); top: 6px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 3px solid var(--aqua); }
+  .os__el--nowe::before { border-color: var(--ochra); border-style: dashed; }
+  .os__data { display: block; font-weight: 600; color: var(--aqua); font-variant-numeric: tabular-nums; margin-bottom: var(--s-2); }
+  .os__karta { display: grid; background: #fff; border: 1px solid var(--linia); border-radius: var(--r); overflow: hidden; transition: box-shadow 0.25s, transform 0.25s var(--ease); }
+  .os__karta:hover { box-shadow: var(--cien-hover); transform: translateY(-2px); }
+  .os__karta :global(.foto) { border-radius: 0; }
+  .os__tresc { padding: var(--s-4) var(--s-5) var(--s-5); }
+  .os__tresc p:last-child { margin-bottom: 0; }
+  .os__tresc h3 { font-size: 1.2rem; margin-bottom: var(--s-2); }
+  .os__kat { font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--tekst-2); margin-bottom: var(--s-2); }
+  .os__karta--pusta { display: flex; gap: var(--s-4); padding: var(--s-5); border-style: dashed; background: var(--tlo-sekcji); color: var(--tekst-2); }
+  .os__karta--pusta h3 { font-size: 1.2rem; margin-bottom: var(--s-2); }
+  .os__karta--pusta p { margin: 0; }
+  .real__galeria { margin: var(--s-6) 0 0; color: var(--tekst-2); }
+
+  @media (min-width: 800px) {
+    .os { padding-left: 0; gap: var(--s-6); }
+    .os::before { left: 171px; }
+    .os__el { display: grid; grid-template-columns: 150px 1fr; gap: 3rem; }
+    .os__el::before { left: 166px; }
+    .os__data { text-align: right; margin: 0; padding-top: 2px; }
+    .os__karta { grid-template-columns: 280px 1fr; }
+    .os__karta--pusta { display: flex; }
+    .os__tresc { padding: var(--s-5) var(--s-6); align-self: center; }
+  }
+</style>

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+# Wersje WebP generowane automatycznie przy budowaniu (scripts/zdjecia.mjs)
+public/zdjecia/_webp/
+src/data/zdjecia.generated.json
+.DS_Store

@@ -1,0 +1,17 @@
+{
+  "name": "koncepcja-sa",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "zdjecia": "node scripts/zdjecia.mjs",
+    "dev": "node scripts/zdjecia.mjs && astro dev",
+    "build": "node scripts/zdjecia.mjs && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "astro": "^5.18.2",
+    "sharp": "^0.34.5"
+  }
+}

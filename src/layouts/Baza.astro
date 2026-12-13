@@ -1,0 +1,81 @@
+---
+import '@fontsource/barlow/400.css';
+import '@fontsource/barlow/600.css';
+import '../styles/global.css';
+import { site, profile } from '../data/site';
+import { url } from '../scripts/url';
+import PasekKoncepcji from '../components/PasekKoncepcji.astro';
+import Naglowek from '../components/Naglowek.astro';
+import Stopka from '../components/Stopka.astro';
+import PasekDolny from '../components/PasekDolny.astro';
+import InfoCookies from '../components/InfoCookies.astro';
+
+interface Props { tytul: string; opis: string; okruszki?: { nazwa: string; sciezka: string }[] }
+const { tytul, opis, okruszki } = Astro.props;
+const kanoniczny = new URL(Astro.url.pathname.replace(/\/?$/, '/'), Astro.site).href;
+
+const schema: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    name: site.nazwa,
+    description: site.opisMeta,
+    email: site.kontakt.email,
+    telephone: site.telefony.kanalizacja.tel,
+    foundingDate: String(site.odRoku),
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: site.kontakt.adres.ulica.replace(/^ul\.\s*/, 'ul. '),
+      addressLocality: site.kontakt.adres.miejscowosc,
+      addressCountry: site.kontakt.adres.kraj,
+    },
+    contactPoint: Object.values(site.telefony).map((t) => ({
+      '@type': 'ContactPoint', telephone: t.tel, contactType: t.etykieta, areaServed: 'PL', availableLanguage: 'pl',
+    })),
+    makesOffer: Object.values(profile).flatMap((p) => p.uslugi.map((u) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: u } }))),
+    areaServed: 'PL',
+    url: kanoniczny,
+  },
+];
+if (okruszki) {
+  schema.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: okruszki.map((o, i) => ({ '@type': 'ListItem', position: i + 1, name: o.nazwa, item: new URL(url(o.sciezka), Astro.site).href })),
+  });
+}
+---
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tytul}</title>
+    <meta name="description" content={opis} />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href={kanoniczny} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pl_PL" />
+    <meta property="og:title" content={tytul} />
+    <meta property="og:description" content={opis} />
+    <meta property="og:url" content={kanoniczny} />
+    <meta name="theme-color" content="#0f2340" />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(schema.length === 1 ? schema[0] : schema)} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="skip" href="#tresc">Przejdź do treści</a>
+    {site.koncepcja.wlaczona && <PasekKoncepcji />}
+    <Naglowek />
+    <main id="tresc" tabindex="-1">
+      <slot />
+    </main>
+    <Stopka />
+    <PasekDolny />
+    <InfoCookies />
+    <script>
+      import '../scripts/strona';
+    </script>
+  </body>
+</html>

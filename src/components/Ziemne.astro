@@ -1,0 +1,87 @@
+---
+import { ziemne, site } from '../data/site';
+import Foto from './Foto.astro';
+import Ikona from './Ikona.astro';
+const t = site.telefony.ziemne;
+---
+<section class="ziemne ciemna" id="roboty-ziemne" aria-labelledby="ziemne-tytul">
+  <svg class="ziemne__warstwy" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 0h1440v14c-160 10-320 12-480 6S640 8 480 14 160 26 0 18Z" fill="#fff" />
+    <path d="M0 24c160 8 320-4 480-8s320 10 480 8 320-12 480-6" stroke="#d9822b" stroke-opacity=".55" stroke-width="2" fill="none" />
+    <path d="M0 36c200 6 380-6 560-6s360 10 520 6 260-8 360-4" stroke="#9fb3cc" stroke-opacity=".25" stroke-width="1.5" stroke-dasharray="3 7" fill="none" />
+  </svg>
+  <div class="kontener sekcja ziemne__wnetrze">
+    <header class="ziemne__naglowek pojaw">
+      <div>
+        <p class="znacznik znacznik--ochra">Profil 2</p>
+        <h2 id="ziemne-tytul">Kompleksowe roboty ziemne</h2>
+        <p class="lead">Nowoczesna flota maszyn, wykwalifikowani operatorzy i prace zgodne z BHP. Od wykopu pod fundament po dowóz piasku na budowę.</p>
+      </div>
+      <a class="btn btn--ochra ziemne__tel" href={`tel:${t.tel}`}>
+        <Ikona nazwa="telefon" rozmiar={20} /> <span>Roboty ziemne: <span class="btn__nr">{t.numer}</span></span>
+      </a>
+    </header>
+
+    <ol class="ziemne__siatka">
+      {ziemne.uslugi.map((u, i) => (
+        <li class="zk pojaw">
+          <Foto nazwa={u.zdjecie} alt={u.zdjecieAlt} proporcje="16 / 9" sizes="(min-width: 900px) 45vw, 100vw" />
+          <div class="zk__tresc">
+            <p class="zk__nr" aria-hidden="true">0{i + 1}</p>
+            <h3><Ikona nazwa={u.ikona} rozmiar={26} />{u.tytul}</h3>
+            {u.podtytul && <p class="zk__pod">{u.podtytul}</p>}
+            {u.id === 'materialy' ? (
+              <ul class="zk__chipy">
+                {u.lista.map((l) => {
+                  const [glowne, ...szczegoly] = l.split(':');
+                  return <li><b>{glowne}</b>{szczegoly.length > 0 && <span>{szczegoly.join(':')}</span>}</li>;
+                })}
+              </ul>
+            ) : (
+              <ul class="zk__lista">
+                {u.lista.map((l) => <li>{l}</li>)}
+              </ul>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .ziemne { position: relative; background: var(--granat); color: var(--zlamana-2); }
+  .ziemne__warstwy { display: block; width: 100%; height: 36px; }
+  .ziemne__wnetrze { padding-top: calc(var(--sekcja) - 36px); }
+  .ziemne h2, .ziemne h3 { color: #fff; }
+  .ziemne .lead { color: var(--zlamana-2); }
+  .znacznik--ochra { color: var(--ochra); }
+  .ziemne__naglowek { display: grid; gap: var(--s-5); margin-bottom: var(--s-6); align-items: end; }
+  .ziemne__naglowek .lead { margin-bottom: 0; }
+  .ziemne__tel { justify-self: start; font-size: 1.05rem; }
+
+  .ziemne__siatka { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-4); }
+  .zk { background: rgb(255 255 255 / 0.04); border: 1px solid rgb(255 255 255 / 0.1); border-radius: var(--r); overflow: hidden; display: flex; flex-direction: column; transition: border-color 0.25s, transform 0.25s var(--ease), background-color 0.25s; }
+  .zk:hover { border-color: rgb(217 130 43 / 0.6); background: rgb(255 255 255 / 0.06); transform: translateY(-3px); }
+  .zk :global(.foto) { border-radius: 0; }
+  .zk :global(.foto img) { transition: transform 0.6s var(--ease); }
+  .zk:hover :global(.foto img) { transform: scale(1.03); }
+  .zk__tresc { position: relative; padding: var(--s-5); }
+  .zk__nr { position: absolute; top: var(--s-4); right: var(--s-5); margin: 0; font-size: 2.4rem; font-weight: 600; line-height: 1; color: rgb(217 130 43 / 0.35); font-variant-numeric: tabular-nums; }
+  .zk h3 { display: flex; align-items: center; gap: var(--s-3); padding-right: 3rem; margin-bottom: var(--s-2); }
+  .zk h3 :global(.ikona) { color: var(--ochra); flex: none; }
+  .zk__pod { color: var(--ochra); font-weight: 600; font-size: 0.95rem; margin-bottom: var(--s-3); }
+  .zk__lista { list-style: none; display: grid; gap: 0.35rem; margin-top: var(--s-3); }
+  .zk__lista li { position: relative; padding-left: 1.2rem; }
+  .zk__lista li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 8px; height: 2px; background: var(--ochra); }
+  .zk__chipy { list-style: none; display: grid; gap: var(--s-2); margin-top: var(--s-3); }
+  .zk__chipy li { display: flex; flex-direction: column; padding: var(--s-3) var(--s-4); border-radius: var(--r-s); background: rgb(217 130 43 / 0.12); border-left: 3px solid var(--ochra); }
+  .zk__chipy b { color: #fff; text-transform: capitalize; }
+  .zk__chipy span { font-size: 0.95rem; }
+
+  @media (min-width: 800px) {
+    .ziemne__siatka { grid-template-columns: 1fr 1fr; }
+    .ziemne__naglowek { grid-template-columns: 1fr auto; }
+    .ziemne__naglowek > div { max-width: 680px; }
+  }
+</style>

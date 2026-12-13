@@ -1,0 +1,143 @@
+---
+import { zezwolenia, site } from '../data/site';
+import Ikona from './Ikona.astro';
+const m = zezwolenia.miejscowosci;
+const gminy = m.filter((x) => x.typ === 'gmina');
+const miasta = m.filter((x) => x.typ === 'miasto');
+const t = site.telefony.kanalizacja;
+const dane = JSON.stringify(m.map((x) => ({ nazwa: x.nazwa, typ: x.typ })));
+const pozEtykiety = (e: string) => {
+  switch (e) {
+    case 'lewo': return { dx: -9, dy: 4, anchor: 'end' };
+    case 'gora': return { dx: 0, dy: -10, anchor: 'middle' };
+    case 'dol': return { dx: 0, dy: 18, anchor: 'middle' };
+    default: return { dx: 9, dy: 4, anchor: 'start' };
+  }
+};
+---
+<section class="sekcja sekcja--szara zez" id="zezwolenia" aria-labelledby="zez-tytul">
+  <div class="kontener zez__siatka">
+    <div class="zez__lewa pojaw">
+      <h2 id="zez-tytul">Zezwolenia i obszar działania</h2>
+      <p class="lead">Wywóz nieczystości płynnych prowadzimy na podstawie zezwoleń w <strong>13 gminach i miastach</strong>. Sprawdź, czy Twoja miejscowość jest na liście.</p>
+
+      <form class="szukaj" data-szukaj data-miejscowosci={dane} role="search" aria-label="Sprawdź miejscowość" novalidate>
+        <label for="szukaj-pole" class="szukaj__etykieta">Twoja gmina lub miasto</label>
+        <div class="szukaj__wiersz">
+          <span class="szukaj__ikona"><Ikona nazwa="szukaj" rozmiar={20} /></span>
+          <input id="szukaj-pole" name="miejscowosc" type="text" autocomplete="off" list="lista-miejscowosci" placeholder="np. Będzin" aria-describedby="szukaj-wynik" />
+          <button class="btn btn--granat" type="submit">Sprawdź</button>
+        </div>
+        <datalist id="lista-miejscowosci">
+          {m.map((x) => <option value={x.nazwa} />)}
+        </datalist>
+        <div class="szukaj__wynik" id="szukaj-wynik" aria-live="polite" data-wynik>
+          <p class="szukaj__podpowiedz">Wpisz nazwę – wynik pojawi się od razu.</p>
+        </div>
+        <div hidden data-szablon-tak>
+          <div class="wynik wynik--tak">
+            <Ikona nazwa="check" rozmiar={22} />
+            <p><strong data-pole="tytul"></strong> <span data-pole="opis"></span></p>
+          </div>
+        </div>
+        <div hidden data-szablon-nie>
+          <div class="wynik wynik--nie">
+            <Ikona nazwa="info" rozmiar={22} />
+            <p><strong data-pole="tytul"></strong> Zadzwoń, sprawdzimy: <a href={`tel:${t.tel}`} class="btn__nr">{t.numer}</a></p>
+          </div>
+        </div>
+      </form>
+
+      <div class="zez__listy">
+        <div>
+          <h3 class="zez__lista-tytul">Gminy</h3>
+          <ul class="zez__lista">{gminy.map((x) => <li data-miejsce={x.nazwa}>{x.nazwa}</li>)}</ul>
+        </div>
+        <div>
+          <h3 class="zez__lista-tytul">Miasta</h3>
+          <ul class="zez__lista">{miasta.map((x) => <li data-miejsce={x.nazwa}>{x.nazwa}</li>)}</ul>
+        </div>
+      </div>
+
+      <p class="zez__polska"><Ikona nazwa="koparka" rozmiar={22} /> <span>{zezwolenia.dopisek}</span></p>
+    </div>
+
+    <figure class="mapa pojaw">
+      <svg viewBox="-10 20 400 360" role="img" aria-labelledby="mapa-opis">
+        <title id="mapa-opis">Schematyczna mapka 13 gmin i miast z zezwoleniem na wywóz nieczystości płynnych</title>
+        <g class="mapa__siatka" aria-hidden="true">
+          {[60, 120, 180, 240, 300, 360].map((y) => <path d={`M-10 ${y}H390`} />)}
+          {[40, 120, 200, 280, 360].map((x) => <path d={`M${x} 20V380`} />)}
+        </g>
+        {m.map((x) => {
+          const p = pozEtykiety(x.etykieta);
+          return (
+            <g class:list={['mapa__pkt', `mapa__pkt--${x.typ}`, { 'mapa__pkt--siedziba': x.siedziba }]} data-pkt={x.nazwa}>
+              <circle class="mapa__halo" cx={x.x} cy={x.y} r="14" />
+              <circle class="mapa__kropka" cx={x.x} cy={x.y} r={x.siedziba ? 6.5 : 5} />
+              <text x={x.x + p.dx} y={x.y + p.dy} text-anchor={p.anchor}>{x.nazwa}</text>
+            </g>
+          );
+        })}
+      </svg>
+      <figcaption>
+        <span><i class="leg leg--siedziba"></i> siedziba (Psary)</span>
+        <span><i class="leg leg--gmina"></i> gmina</span>
+        <span><i class="leg leg--miasto"></i> miasto</span>
+        <span class="mapa__uwaga">Schemat poglądowy – położenie przybliżone.</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .zez__siatka { display: grid; gap: var(--s-6); }
+  .szukaj { background: #fff; border: 1px solid var(--linia); border-radius: var(--r); padding: var(--s-4); box-shadow: var(--cien); margin-block: var(--s-5); }
+  .szukaj__etykieta { display: block; font-weight: 600; color: var(--granat); margin-bottom: var(--s-2); }
+  .szukaj__wiersz { display: flex; gap: var(--s-2); position: relative; }
+  .szukaj__ikona { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--tekst-2); pointer-events: none; display: flex; }
+  .szukaj input { flex: 1; min-width: 0; min-height: 48px; padding: 0.6em 0.8em 0.6em 2.6rem; font: inherit; color: var(--tekst); border: 2px solid var(--linia); border-radius: var(--r); background: #fff; }
+  .szukaj input:focus { outline: none; border-color: var(--aqua); box-shadow: 0 0 0 3px rgb(11 107 196 / 0.2); }
+  .szukaj__wynik { min-height: 3.2rem; margin-top: var(--s-3); }
+  .szukaj__podpowiedz { margin: 0; font-size: 0.95rem; color: var(--tekst-2); }
+  .szukaj :global(.wynik) { display: flex; gap: var(--s-3); align-items: flex-start; padding: var(--s-3) var(--s-4); border-radius: var(--r-s); animation: wjazd 0.3s var(--ease); }
+  .szukaj :global(.wynik p) { margin: 0; line-height: 1.45; }
+  .szukaj :global(.wynik .ikona) { flex: none; margin-top: 2px; }
+  .szukaj :global(.wynik--tak) { background: #e2f3ea; color: #155b38; }
+  .szukaj :global(.wynik--nie) { background: var(--aqua-tlo); color: var(--granat); }
+  .szukaj :global(.wynik--nie a) { font-weight: 600; white-space: nowrap; }
+  @keyframes wjazd { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .zez__listy { display: grid; grid-template-columns: 1fr 1.6fr; gap: var(--s-4); }
+  .zez__lista-tytul { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--tekst-2); margin-bottom: var(--s-2); }
+  .zez__lista { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+  .zez__lista li { padding: 0.2em 0.65em; border-radius: 999px; background: #fff; border: 1px solid var(--linia); font-size: 0.95rem; color: var(--granat); transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
+  .zez__lista li.trafienie { background: var(--aqua); border-color: var(--aqua); color: #fff; }
+  .zez__polska { display: flex; gap: var(--s-3); align-items: flex-start; margin: var(--s-5) 0 0; padding-top: var(--s-4); border-top: 1px dashed var(--zlamana-2); font-weight: 600; color: var(--granat); }
+  .zez__polska span { flex: 1; min-width: 0; }
+  .zez__polska :global(.ikona) { flex: none; color: var(--ochra-ciemna); margin-top: 1px; }
+
+  .mapa { margin: 0; background: var(--granat); border-radius: var(--r); padding: var(--s-4); color: var(--zlamana-2); align-self: start; }
+  .mapa svg { width: 100%; height: auto; display: block; }
+  .mapa__siatka path { stroke: rgb(255 255 255 / 0.07); stroke-width: 1; }
+  .mapa__kropka { fill: var(--aqua-jasny); stroke: var(--granat); stroke-width: 2; transition: fill 0.2s; }
+  .mapa__pkt--gmina .mapa__kropka { fill: var(--granat); stroke: var(--aqua-jasny); stroke-width: 2.5; }
+  .mapa__pkt--siedziba .mapa__kropka { fill: var(--ochra); stroke: #fff; stroke-width: 2; }
+  .mapa__halo { fill: var(--aqua-jasny); opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.4); transition: opacity 0.3s, transform 0.4s var(--ease); }
+  .mapa text { fill: var(--zlamana); font-size: 13px; font-family: var(--font); paint-order: stroke; stroke: var(--granat); stroke-width: 3px; transition: fill 0.2s; }
+  .mapa__pkt.trafienie .mapa__halo { opacity: 0.35; transform: scale(1); }
+  .mapa__pkt.trafienie text { fill: #fff; font-weight: 600; }
+  .mapa figcaption { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); font-size: 0.85rem; margin-top: var(--s-3); }
+  .mapa figcaption span { display: inline-flex; align-items: center; gap: 6px; }
+  .mapa__uwaga { flex-basis: 100%; opacity: 0.85; }
+  .leg { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .leg--siedziba { background: var(--ochra); border: 2px solid #fff; }
+  .leg--gmina { border: 2.5px solid var(--aqua-jasny); }
+  .leg--miasto { background: var(--aqua-jasny); }
+
+  @media (min-width: 950px) {
+    .zez__siatka { grid-template-columns: 1fr 1fr; gap: var(--s-8); align-items: start; }
+    .mapa text { font-size: 11.5px; }
+    .mapa { position: sticky; top: calc(var(--nav-h) + 24px); padding: var(--s-5); }
+  }
+</style>

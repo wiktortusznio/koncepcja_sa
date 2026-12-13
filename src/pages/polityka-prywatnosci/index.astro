@@ -1,0 +1,25 @@
+---
+import Baza from '../../layouts/Baza.astro';
+import { site } from '../../data/site';
+import { url } from '../../scripts/url';
+---
+<Baza
+  tytul="Polityka prywatności – SKOT-AQUA"
+  opis="Polityka prywatności strony SKOT-AQUA – zasady przetwarzania danych z formularza kontaktowego."
+  okruszki={[{ nazwa: 'Strona główna', sciezka: '' }, { nazwa: 'Polityka prywatności', sciezka: 'polityka-prywatnosci/' }]}
+>
+  <article class="sekcja">
+    <div class="kontener tekst">
+      <nav aria-label="Okruszki" class="okruszki"><a href={url('')}>Strona główna</a> <span aria-hidden="true">/</span> <span aria-current="page">Polityka prywatności</span></nav>
+      <h1>Polityka prywatności</h1>
+      <p><span class="brak">[DO UZUPEŁNIENIA: treść polityki prywatności przygotowana przez {site.nazwa}]</span></p>
+      <p>Administratorem danych podanych w formularzu kontaktowym będzie {site.nazwa}, {site.kontakt.adres.ulica}, {site.kontakt.adres.miejscowosc}, e-mail: <a href={`mailto:${site.kontakt.email}`}>{site.kontakt.email}</a>.</p>
+      <p>Strona nie używa plików cookie do śledzenia ani reklam. W pamięci przeglądarki zapisujemy jedynie informację, że zamknięto pasek z informacją o cookies.</p>
+      <p><a class="btn" href={url('#kontakt')}>Wróć do kontaktu</a></p>
+    </div>
+  </article>
+</Baza>
+<style>
+  .tekst { max-width: 760px; }
+  .okruszki { font-size: 0.95rem; color: var(--tekst-2); margin-bottom: var(--s-5); }
+</style>

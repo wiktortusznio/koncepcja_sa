@@ -1,0 +1,23 @@
+---
+import { site } from '../data/site';
+interface Props { jasne?: boolean }
+const { jasne = false } = Astro.props;
+---
+<span class:list={['logo', { 'logo--jasne': jasne }]}>
+  <svg class="logo__znak" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+    <path d="M16 3c4.6 5.6 8 10.1 8 14.4A8 8 0 0 1 8 17.4C8 13.1 11.4 8.6 16 3Z" fill="currentColor" />
+    <path d="M3 27.5h26M3 30.5h26" stroke="var(--ochra)" stroke-width="2" />
+    <path d="M12.2 18.5a3.8 3.8 0 0 0 3.4 3.4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" />
+  </svg>
+  <span class="logo__tekst"><span class="logo__a">{site.nazwaLogo.czesc1}</span><span class="logo__b">{site.nazwaLogo.czesc2}</span></span>
+</span>
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--aqua); line-height: 1; }
+  .logo__znak { flex: none; }
+  .logo__tekst { font-size: 1.35rem; font-weight: 600; letter-spacing: 0.06em; display: flex; gap: 0.3em; }
+  .logo__a { color: var(--granat); }
+  .logo__b { color: var(--aqua); }
+  .logo--jasne { color: var(--aqua-jasny); }
+  .logo--jasne .logo__a { color: #fff; }
+  .logo--jasne .logo__b { color: var(--aqua-jasny); }
+</style>

@@ -1,0 +1,64 @@
+---
+import { site } from '../data/site';
+import { url } from '../scripts/url';
+import Logo from './Logo.astro';
+const k = site.kontakt;
+const rok = new Date().getFullYear();
+---
+<footer class="stopka ciemna">
+  <svg class="separator stopka__rura" viewBox="0 0 1440 28" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 9h1440M0 19h1440" stroke="currentColor" stroke-width="1.5" />
+    <path d="M240 5v18M720 5v18M1200 5v18" stroke="currentColor" stroke-width="3" />
+  </svg>
+  <div class="kontener stopka__siatka">
+    <div>
+      <Logo jasne />
+      <p class="stopka__opis">Obsługa sieci kanalizacyjnych i kompleksowe roboty ziemne. Od {site.odRoku} roku.</p>
+    </div>
+    <div>
+      <h2 class="stopka__tytul">Telefony</h2>
+      <ul>
+        {Object.values(site.telefony).map((t) => (
+          <li>{t.etykieta}: <a href={`tel:${t.tel}`} class="btn__nr">{t.numer}</a></li>
+        ))}
+      </ul>
+    </div>
+    <div>
+      <h2 class="stopka__tytul">Adres</h2>
+      <p>{site.nazwa}<br />{k.adres.ulica}, {k.adres.miejscowosc}<br /><a href={`mailto:${k.email}`}>{k.email}</a></p>
+    </div>
+    <div>
+      <h2 class="stopka__tytul">Na stronie</h2>
+      <ul>
+        <li><a href={url('#kanalizacja')}>Kanalizacja</a></li>
+        <li><a href={url('#roboty-ziemne')}>Roboty ziemne</a></li>
+        <li><a href={url('#realizacje')}>Realizacje</a></li>
+        <li><a href={url('polityka-prywatnosci/')}>Polityka prywatności</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="kontener stopka__dol">
+    <p>© {rok} {site.nazwa}</p>
+    {site.koncepcja.wlaczona && (
+      <p class="stopka__koncepcja">{site.koncepcja.tekst} <a href={site.koncepcja.link} rel="noopener">witrynownia.com</a></p>
+    )}
+  </div>
+</footer>
+<style>
+  .stopka { background: var(--granat); color: var(--zlamana-2); padding-bottom: var(--s-5); }
+  .stopka__rura { color: rgb(255 255 255 / 0.12); margin-bottom: var(--s-6); }
+  .stopka a { color: var(--zlamana); }
+  .stopka a:hover { color: var(--aqua-jasny); }
+  .stopka ul { list-style: none; display: grid; gap: var(--s-2); }
+  .stopka__siatka { display: grid; gap: var(--s-6); padding-bottom: var(--s-6); }
+  .stopka__opis { margin-top: var(--s-4); max-width: 32ch; }
+  .stopka__tytul { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--zlamana-2); margin-bottom: var(--s-3); font-weight: 600; }
+  .stopka__dol { border-top: 1px solid rgb(255 255 255 / 0.12); padding-top: var(--s-4); font-size: 0.9rem; display: grid; gap: var(--s-2); }
+  .stopka__dol p { margin: 0; }
+  .stopka__koncepcja { color: var(--zlamana-2); }
+  @media (min-width: 800px) {
+    .stopka__siatka { grid-template-columns: 1.4fr 1fr 1fr 1fr; }
+    .stopka__dol { grid-template-columns: auto 1fr; gap: var(--s-6); }
+    .stopka__koncepcja { text-align: right; }
+  }
+</style>

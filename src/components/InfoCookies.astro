@@ -1,0 +1,21 @@
+---
+import { url } from '../scripts/url';
+---
+<div class="ciastka" data-ciastka hidden>
+  <p>Strona nie używa plików cookie do śledzenia. Szczegóły w <a href={url('polityka-prywatnosci/')}>polityce prywatności</a>.</p>
+  <button type="button" data-ciastka-ok>OK</button>
+</div>
+<style>
+  .ciastka {
+    position: fixed; z-index: 55; left: 12px; right: 12px; bottom: calc(var(--pasek-dolny) + 12px + env(safe-area-inset-bottom));
+    display: flex; gap: var(--s-3); align-items: center; max-width: 460px;
+    background: var(--granat); color: var(--zlamana); padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4);
+    border-radius: var(--r); box-shadow: var(--cien-hover); font-size: 0.9rem; line-height: 1.4;
+  }
+  .ciastka[hidden] { display: none; }
+  @media (min-width: 900px) { .ciastka { left: auto; right: 20px; bottom: 20px; } }
+  .ciastka p { margin: 0; flex: 1; }
+  .ciastka a { color: #fff; }
+  .ciastka button { flex: none; min-height: 40px; min-width: 52px; border: 0; border-radius: var(--r-s); background: var(--aqua-jasny); color: var(--granat); font: inherit; font-weight: 600; cursor: pointer; }
+  .ciastka button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+</style>
