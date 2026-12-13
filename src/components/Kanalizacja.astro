@@ -3,8 +3,11 @@ import { kanalizacja, site } from '../data/site';
 import Foto from './Foto.astro';
 import Ikona from './Ikona.astro';
 import PrzedPo from './PrzedPo.astro';
+import { zdjecie } from '../scripts/zdjecia';
 const [glowna, ...reszta] = kanalizacja.uslugi;
-const zeZdjeciem = reszta.filter((u) => u.zdjecie);
+// Karty ze zdjęciem tylko wtedy, gdy plik jest wgrany; inaczej karta z ikoną (bez zaślepki)
+const zeZdjeciem = reszta.filter((u) => u.zdjecie && zdjecie(u.zdjecie));
+const brakPliku = reszta.filter((u) => u.zdjecie && !zdjecie(u.zdjecie));
 const bezZdjecia = reszta.filter((u) => !u.zdjecie);
 const t = site.telefony.kanalizacja;
 
@@ -88,6 +91,15 @@ const rysunki: Record<string, string> = {
           </div>
         </article>
       ))}
+      {brakPliku.map((u) => (
+        <article class="karta karta--jasna pojaw" aria-labelledby={`usl-${u.id}`}>
+          <div class="karta__tresc">
+            <span class="karta__ikona"><Ikona nazwa={u.ikona} rozmiar={28} /></span>
+            <h3 id={`usl-${u.id}`}>{u.tytul}</h3>
+            <p>{u.tekst}</p>
+          </div>
+        </article>
+      ))}
       {bezZdjecia.map((u) => (
         <article class="karta karta--granat pojaw" aria-labelledby={`usl-${u.id}`}>
           <div class="karta__tresc">
@@ -119,6 +131,8 @@ const rysunki: Record<string, string> = {
   .karta h3 :global(.ikona) { color: var(--aqua); flex: none; }
   .karta__ikona { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: var(--r); background: var(--aqua-tlo); color: var(--aqua); margin-bottom: var(--s-4); }
   .karta__ikona--jasna { background: rgb(255 255 255 / 0.1); color: var(--aqua-jasny); }
+  .karta--jasna { background: var(--aqua-tlo); border-color: #c9dff3; }
+  .karta--jasna .karta__ikona { background: #fff; }
   .karta--granat { background: linear-gradient(160deg, var(--granat), var(--fiolet)); border-color: transparent; color: var(--zlamana-2); }
   .karta--granat h3 { color: #fff; }
   .karta--granat .btn { margin-top: auto; align-self: flex-start; }

@@ -35,7 +35,8 @@ const logo = znajdzLogo();
 )}
 <style>
   .logo-img { display: inline-flex; align-items: center; }
-  .logo-img img { height: 44px; width: auto; max-width: 200px; object-fit: contain; }
+  .logo-img img { height: 46px; width: auto; max-width: 200px; object-fit: contain; }
+  @media (min-width: 900px) { .logo-img img { height: 52px; } }
   .logo-img--jasne { background: #fff; padding: 8px 12px; border-radius: var(--r); }
   .logo { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--aqua); line-height: 1; }
   .logo__znak { flex: none; }

@@ -29,7 +29,9 @@ Wgraj plik z „logo” w nazwie (np. `skot-aqua-logo.png` lub `.svg`, najlepiej
 do `public/` albo `public/zdjecia/`. Zastąpi logo tekstowe w nagłówku i stopce bez zmian w kodzie.
 
 ## Stan (13.12.2026)
-- Brakuje: **osadniki.jpg** (na stronie zaślepka), **logo**.
+- Logo: wgrane (`public/zdjecia/skot-aqua.logo.png`).
+- Brakuje: **osadniki.jpg** – karta „Osadniki i separatory” pokazuje na razie ikonę zamiast zdjęcia.
+  Po wgraniu pliku pod tą nazwą zdjęcie pojawi się samo.
 - Wgrane zdjęcia mają tylko 256×128 px (PSZOK i stacja 480×250). Strona pokazuje je bez rozciągania,
   ale lepiej wyglądałyby oryginały min. 800 px szerokości – wystarczy podmienić pliki pod tymi samymi nazwami.
 
