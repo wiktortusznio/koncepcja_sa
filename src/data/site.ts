@@ -140,10 +140,18 @@ export const kanalizacja = {
       tekst: 'Monitoring, czyszczenie i bezwykopowa renowacja systemów kanalizacyjnych i urządzeń ochrony środowiska. Sprzedaż maszyn, urządzeń i akcesoriów do czyszczenia i monitoringu kanalizacji.',
     },
   ],
+  // Suwak przed/po – pokazuje się, gdy oba pliki są w public/zdjecia/
+  przedPo: {
+    przed: 'kratka-przed',
+    po: 'kratka-po',
+    tytul: 'Wpust uliczny przed i po czyszczeniu',
+    altPrzed: 'Zabrudzona kratka wpustu ulicznego przed czyszczeniem',
+    altPo: 'Kratka wpustu ulicznego po czyszczeniu',
+  },
   metody: [
     {
       id: 'hydrodynamiczna',
-      nazwa: 'Hydrodynamiczna',
+      nazwa: 'Hydro\u00addynamiczna',
       podtytul: 'samochody WUKO',
       tekst: 'Samochody WUKO czyszczą kanały, wpusty uliczne i studzienki strumieniem wody pod ciśnieniem ponad 100 bar.',
     },

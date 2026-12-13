@@ -1,0 +1,42 @@
+---
+// Suwak porównania przed/po. Renderuje się tylko, gdy oba zdjęcia istnieją.
+import { zdjecie } from '../scripts/zdjecia';
+import { url } from '../scripts/url';
+interface Props { przed: string; po: string; tytul: string; altPrzed: string; altPo: string }
+const { przed, po, tytul, altPrzed, altPo } = Astro.props;
+const a = zdjecie(przed);
+const b = zdjecie(po);
+const plik = (z: NonNullable<typeof a>) => url('zdjecia/' + z.warianty[z.warianty.length - 1].plik);
+const id = `pp-${przed}`;
+// Małe zdjęcia powiększamy najwyżej 1,5×
+const maks = a ? Math.min(Math.round(a.w * 1.5), 640) : 0;
+---
+{a && b && (
+  <figure class="pp" data-przedpo style={`--maks:${maks}px; aspect-ratio:${a.w} / ${a.h}`}>
+    <img src={plik(a)} alt={altPrzed} width={a.w} height={a.h} loading="lazy" decoding="async" />
+    <img class="pp__po" src={plik(b)} alt={altPo} width={b.w} height={b.h} loading="lazy" decoding="async" />
+    <span class="pp__etykieta pp__etykieta--przed" aria-hidden="true">Przed</span>
+    <span class="pp__etykieta pp__etykieta--po" aria-hidden="true">Po</span>
+    <span class="pp__uchwyt" aria-hidden="true"></span>
+    <label class="sr-only" for={id}>Porównanie: przesuń, aby zobaczyć stan przed i po</label>
+    <input id={id} class="pp__suwak" type="range" min="0" max="100" value="50" />
+    <figcaption>{tytul}</figcaption>
+  </figure>
+)}
+<style>
+  .pp { --poz: 50%; position: relative; margin: 0; width: 100%; max-width: var(--maks); border-radius: var(--r); overflow: hidden; background: var(--granat); touch-action: pan-y; }
+  .pp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; pointer-events: none; }
+  .pp__po { clip-path: inset(0 0 0 var(--poz)); }
+  .pp__uchwyt { position: absolute; top: 0; bottom: 0; left: var(--poz); width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 8px rgb(0 0 0 / 0.4); pointer-events: none; }
+  .pp__uchwyt::after {
+    content: '‹ ›'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--granat);
+    display: grid; place-items: center; font-weight: 600; font-size: 1.05rem; letter-spacing: 0.1em; box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+  }
+  .pp__suwak { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+  .pp:has(.pp__suwak:focus-visible) { outline: 3px solid var(--aqua); outline-offset: 3px; }
+  .pp__etykieta { position: absolute; top: 8px; padding: 0.1em 0.55em; border-radius: 4px; background: rgb(15 35 64 / 0.8); color: #fff; font-size: 0.8rem; font-weight: 600; pointer-events: none; }
+  .pp__etykieta--przed { left: 8px; }
+  .pp__etykieta--po { right: 8px; }
+  .pp figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.4rem 0.75rem 0.5rem; font-size: 0.85rem; color: #fff; background: linear-gradient(transparent, rgb(15 35 64 / 0.85)); pointer-events: none; }
+</style>

@@ -23,18 +23,22 @@ const srcset = z?.warianty.map((v) => `${url('zdjecia/' + v.plik)} ${v.w}w`).joi
 const src = z ? url('zdjecia/' + z.warianty[z.warianty.length - 1].plik) : '';
 ---
 <figure class:list={['foto', klasa, { 'foto--zaslepka': !z, 'foto--maly': maly }]} style={`aspect-ratio:${proporcje}`}>
+  {z && maly && (
+    <img class="foto__tlo" src={src} alt="" aria-hidden="true" width={z.w} height={z.h} loading={priorytet ? 'eager' : 'lazy'} decoding="async" />
+  )}
   {z ? (
     <img
+      class:list={[{ foto__glowne: maly }]}
       src={src}
-      srcset={srcset}
-      sizes={maly ? `${z.w}px` : sizes}
+      srcset={maly ? undefined : srcset}
+      sizes={maly ? undefined : sizes}
       width={z.w}
       height={z.h}
       alt={alt}
       loading={priorytet ? 'eager' : 'lazy'}
       fetchpriority={priorytet ? 'high' : undefined}
       decoding="async"
-      style={maly ? `max-width:${z.w}px` : undefined}
+      style={maly ? `--w:${Math.round(z.w * 1.35)}px` : undefined}
     />
   ) : (
     <div class="foto__zaslepka" role="img" aria-label={`Miejsce na zdjęcie: ${alt}`}>

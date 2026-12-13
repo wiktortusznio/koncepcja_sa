@@ -22,5 +22,15 @@ Dopóki pliku nie ma, w jego miejscu jest granatowa zaślepka z nazwą pliku.
 | real-pszok.jpg | 4:3 | 600 px | budowa PSZOK w Gminie Psary | Realizacje |
 | real-stacja-cisnienia.jpg | 4:3 | 600 px | stacja podnoszenia ciśnienia, Góra Siewierska | Realizacje |
 | real-kanalizacja-saczow.jpg | 4:3 | 600 px | kanalizacja sanitarna w Sączowie | Realizacje |
+| kratka-przed.jpg + kratka-po.jpg | te same wymiary | 600 px | wpust uliczny przed i po czyszczeniu | suwak przed/po w karcie „Czyszczenie” |
+
+## Logo
+Wgraj plik z „logo” w nazwie (np. `skot-aqua-logo.png` lub `.svg`, najlepiej na przezroczystym tle)
+do `public/` albo `public/zdjecia/`. Zastąpi logo tekstowe w nagłówku i stopce bez zmian w kodzie.
+
+## Stan (13.12.2026)
+- Brakuje: **osadniki.jpg** (na stronie zaślepka), **logo**.
+- Wgrane zdjęcia mają tylko 256×128 px (PSZOK i stacja 480×250). Strona pokazuje je bez rozciągania,
+  ale lepiej wyglądałyby oryginały min. 800 px szerokości – wystarczy podmienić pliki pod tymi samymi nazwami.
 
 Kadr jest przycinany do proporcji z tabeli – ważny element trzymaj bliżej środka.

@@ -189,6 +189,20 @@ function filtr() {
   }));
 }
 
+/* ---------- Suwak przed/po ---------- */
+function przedPo() {
+  document.querySelectorAll<HTMLElement>('[data-przedpo]').forEach((el) => {
+    const suwak = el.querySelector<HTMLInputElement>('input[type="range"]');
+    if (!suwak) return;
+    const ustaw = () => {
+      el.style.setProperty('--poz', `${suwak.value}%`);
+      suwak.setAttribute('aria-valuetext', `${100 - Number(suwak.value)}% po czyszczeniu`);
+    };
+    suwak.addEventListener('input', ustaw);
+    ustaw();
+  });
+}
+
 /* ---------- Pojawianie się sekcji i liczniki ---------- */
 function pojawianie() {
   const el = document.querySelectorAll<HTMLElement>('.pojaw');
@@ -313,6 +327,7 @@ hero();
 metody();
 wyszukiwarka();
 filtr();
+przedPo();
 pojawianie();
 liczniki();
 formularz();

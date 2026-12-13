@@ -35,7 +35,7 @@ const pozostale = kategorieGalerii.filter((k) => !obecne.includes(k));
         <li class="os__el pojaw" data-kategoria={r.kategoria}>
           <span class="os__data">{r.termin}</span>
           <article class="os__karta">
-            <Foto nazwa={r.zdjecie} alt={r.zdjecieAlt} proporcje="4 / 3" sizes="(min-width: 800px) 280px, 100vw" />
+            <Foto nazwa={r.zdjecie} alt={r.zdjecieAlt} proporcje="16 / 10" sizes="(min-width: 800px) 280px, 100vw" />
             <div class="os__tresc">
               <p class="os__kat">{r.kategoria}</p>
               <h3>{r.tytul}</h3>

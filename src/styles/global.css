@@ -128,8 +128,13 @@ strong, b { font-weight: 600; }
 /* Zdjęcia i zaślepki */
 .foto { margin: 0; position: relative; overflow: hidden; border-radius: var(--r); background: var(--granat); }
 .foto img { width: 100%; height: 100%; object-fit: cover; }
-.foto--maly { display: grid; place-items: center; background: var(--tlo-sekcji); }
-.foto--maly img { width: auto; height: auto; max-height: 100%; object-fit: contain; }
+.foto--maly { display: grid; place-items: center; background: var(--granat); }
+/* Małe zdjęcie: rozmyte tło z tego samego zdjęcia + ostre zdjęcie w naturalnym rozmiarze (maks. 1,35×) */
+.foto--maly .foto__tlo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(16px) saturate(1.1); transform: scale(1.2); opacity: 0.75; }
+.foto--maly .foto__glowne {
+  position: relative; width: min(calc(100% - 24px), var(--w)); height: auto; max-height: calc(100% - 24px);
+  object-fit: contain; border-radius: var(--r-s); box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.5);
+}
 .foto__zaslepka {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: var(--s-2); padding: var(--s-4); text-align: center; color: var(--zlamana-2);
@@ -155,3 +160,9 @@ strong, b { font-weight: 600; }
 
 /* Elementy siatek nie mogą rozpychać kolumn na wąskich ekranach */
 [class*='__siatka'] > *, [class*='__listy'] > * { min-width: 0; }
+
+/* Telefon: małe zdjęcia wypełniają kartę zamiast pływać w rozmytej ramce */
+@media (max-width: 599px) {
+  .foto--maly .foto__tlo { display: none; }
+  .foto--maly .foto__glowne { width: 100%; height: 100%; max-height: none; border-radius: 0; box-shadow: none; object-fit: cover; }
+}

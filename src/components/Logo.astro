@@ -1,8 +1,29 @@
 ---
+import fs from 'node:fs';
+import path from 'node:path';
 import { site } from '../data/site';
+import { url } from '../scripts/url';
 interface Props { jasne?: boolean }
 const { jasne = false } = Astro.props;
+
+// Logo firmy: dowolny plik graficzny z „logo” w nazwie w public/ lub public/zdjecia/
+// (np. skot-aqua-logo.png). Jeśli go nie ma – logo tekstowe.
+function znajdzLogo(): string | null {
+  for (const folder of ['', 'zdjecia']) {
+    const dir = path.join(process.cwd(), 'public', folder);
+    if (!fs.existsSync(dir)) continue;
+    const plik = fs.readdirSync(dir).find((f) => /logo/i.test(f) && /\.(svg|png|webp|jpe?g)$/i.test(f));
+    if (plik) return url((folder ? folder + '/' : '') + plik);
+  }
+  return null;
+}
+const logo = znajdzLogo();
 ---
+{logo ? (
+<span class:list={['logo-img', { 'logo-img--jasne': jasne }]}>
+  <img src={logo} alt={site.nazwa} height="44" width="160" decoding="async" />
+</span>
+) : (
 <span class:list={['logo', { 'logo--jasne': jasne }]}>
   <svg class="logo__znak" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
     <path d="M16 3c4.6 5.6 8 10.1 8 14.4A8 8 0 0 1 8 17.4C8 13.1 11.4 8.6 16 3Z" fill="currentColor" />
@@ -11,7 +32,11 @@ const { jasne = false } = Astro.props;
   </svg>
   <span class="logo__tekst"><span class="logo__a">{site.nazwaLogo.czesc1}</span><span class="logo__b">{site.nazwaLogo.czesc2}</span></span>
 </span>
+)}
 <style>
+  .logo-img { display: inline-flex; align-items: center; }
+  .logo-img img { height: 44px; width: auto; max-width: 200px; object-fit: contain; }
+  .logo-img--jasne { background: #fff; padding: 8px 12px; border-radius: var(--r); }
   .logo { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--aqua); line-height: 1; }
   .logo__znak { flex: none; }
   .logo__tekst { font-size: 1.35rem; font-weight: 600; letter-spacing: 0.06em; display: flex; gap: 0.3em; }
